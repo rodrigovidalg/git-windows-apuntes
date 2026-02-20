@@ -1,0 +1,148 @@
+---dejar un repositorio de GitHub a 0----------
+identificar el commit raíz con el siguiente comando:
+git rev-list --max-parents=0 HEAD
+
+usar el reset --hard
+git reset --hard <hash_commit>
+
+y por ultimo forzar el push
+git push --force
+
+
+--------usos útiles de git rev-list----------
+El comando `git rev-list` filtra y lista hashes de commits según criterios específicos, como el número de padres o rangos de ramas. Aquí van ejemplos prácticos de las utilidades mencionadas.[1][4]
+
+## Commits raíz (--max-parents=0)
+Muestra solo el commit inicial (sin padres):  
+`git rev-list --max-parents=0 HEAD`  
+Salida típica: `a1b2c3d...` (hash del primer commit del repositorio).
+## Commits de merge (--min-parents=2)
+Lista solo merges (al menos 2 padres):  
+`git rev-list --min-parents=2 main`  
+Útil para ver historial de fusiones en una rama.
+
+## Contar commits (--count)
+Cuenta total de commits en HEAD:  
+`git rev-list --count HEAD`  
+Salida: `42` (número de commits en la rama actual).
+
+## Diferencias entre ramas
+Lista commits únicos en `feature` no en `main`:  
+`git rev-list main..feature`  
+O viceversa: `git rev-list feature..main`.
+
+
+
+-----diferencia git rebase -i HEAD~ (squash y fixup)---------
+La diferencia es que al usar squash despues de poner s a los commit abre otra vez en editor para poner el mensaje del commit
+en cambio el fixup solo toma el mensaje del commit que tiene pick
+
+Historia inicial de 3 commits
+
+pick a1b2c3d Agregar función principal
+pick e4f5g6h Corregir typo en función
+pick i7j8k9l Agregar validación
+Ejemplo con squash (s)
+Cambia a:
+
+
+pick a1b2c3d Agregar función principal
+s e4f5g6h Corregir typo en función
+s i7j8k9l Agregar validación
+Resultado: Un commit con mensaje combinado editable ("Agregar función principal\n\nCorregir typo en función\n\nAgregar validación").​
+
+Ejemplo con fixup (f)
+Cambia a:
+
+pick a1b2c3d Agregar función principal
+f e4f5g6h Corregir typo en función
+f i7j8k9l Agregar validación
+Resultado: Un solo commit con solo "Agregar función principal" (descarta los otros mensajes automáticamente).
+
+
+Comportamiento de squash (s)
+Al marcar commits con s, Git fusiona los cambios y abre un editor donde aparecen todos los mensajes concatenados para que los edites manualmente y crees uno nuevo combinado.​
+
+Comportamiento de fixup (f)
+Al marcar con f, Git fusiona los cambios automáticamente sin abrir editor, descartando los mensajes de los commits fixup y manteniendo solo el mensaje del primer commit con pick.
+
+Ejemplo rápido
+pick abc123 Funcionalidad principal
+s def456 Corrección menor     → Abre editor con ambos mensajes
+f ghi789 Otra corrección      → Solo queda "Funcionalidad principal"
+
+
+-----------problema de no poder salir del rebase (queriendo hacer squash) (esto es para prevenir afectar trabaojs de otros en repos colaborativos)-----------
+Si te atascas en rebase interactivo (squash), haz esto para NO afectar a compañeros:
+
+1. Limpieza LOCAL inmediata (segura)
+text
+rm -rf .git/rebase-*
+rm -f .git/REBASE_HEAD .git/SEQUENCE
+git reset --hard HEAD
+git status
+Esto NO afecta remote ni compañeros. Solo limpia tu copia local.​
+
+2. NO hagas push de commits rebased
+text
+❌ git push --force  # PELIGROSO en colaborativo
+✅ git push --force-with-lease  # Más seguro
+3. Alternativa MEJOR para squash colaborativo
+En lugar de rebase local:
+
+text
+# Opción 1: Pull Request con Squash (GitHub/GitLab)
+✅ Crea PR → "Squash and Merge"
+
+# Opción 2: Reset + Commit único local
+git reset --soft HEAD~3  # 3 = tus commits a squash
+git commit -m "Tu mensaje final"
+git push
+Protocolo de emergencia
+text
+1. Limpia local: rm -rf .git/rebase-* && git reset --hard
+2. git status (verifica limpio)
+3. git log --oneline -5 (verifica commits)
+4. Si todo OK → git push normalmente
+Tu squash queda perfecto SIN rebase interactivo riesgoso.
+
+
+
+--------rebase atascado--------------
+rodri@DESKTOP-FF6JKDL MINGW64 ~/OneDrive/Documentos/Cursos/JavaScript/01 fundamentos (|REBASE)
+$ git rebase --continue
+warning: could not read '.git/rebase-merge/head-name': No such file or directory
+
+rodri@DESKTOP-FF6JKDL MINGW64 ~/OneDrive/Documentos/Cursos/JavaScript/01 fundamentos (|REBASE)
+$ git rebase --abort
+warning: could not read '.git/rebase-merge/head-name': No such file or directory
+
+que hacer en estos casos?
+entrar a la carpeta .git (para verla hay que activar la vista de los elementos ocultos), al entrar debemos eliminar la carpeta que se llama "rebase-merge" y listo ya puedes volver a ejecutar el git rebase -i HEAD
+
+esto es peligroso?
+No, eliminar .git/rebase-merge es 100% seguro y NO afecta a tus compañeros.
+
+Solo afecta tu repositorio local
+Esa carpeta es exclusivamente local - Git la crea en tu copia para manejar el rebase en progreso
+
+Nunca se sube al remoto ni impacta origin/main
+
+Tus compañeros ven solo los commits finales después de tu git push
+
+------rebase (incluyendo commit raíz del repositorio)(peligroso en repositorios compartidos) (cambia la historia de todo)-------
+(util en repositorios locales y si también quieres editar el commit raíz también)
+git rebase -i --root
+
+-------como quitar las advertencias de carriage return/ line feed------
+¿Qué significa?
+Git detecta que tus archivos (como README.md, pom.xml y los .java) usan finales de línea LF (estándar Unix/Linux), pero en Windows prefiere CRLF.
+​
+​
+La advertencia indica que Git los convertirá a CRLF la próxima vez que los modifique, para que se vean bien en tu editor (NetBeans).
+
+Esto es el comportamiento por defecto con core.autocrlf true, recomendado para Windows en proyectos Java/Maven.
+
+¿Cómo eliminar la advertencia?
+Ejecuta este comando para desactivar solo la notificación (sin cambiar la conversión):
+git config --global core.safecrlf false
