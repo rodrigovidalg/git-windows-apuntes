@@ -146,3 +146,19 @@ Esto es el comportamiento por defecto con core.autocrlf true, recomendado para W
 ¿Cómo eliminar la advertencia?
 Ejecuta este comando para desactivar solo la notificación (sin cambiar la conversión):
 git config --global core.safecrlf false
+
+
+---------eliminar archivos no deseados en el git status--
+Si quieres limpiar git status visualmente
+Si quieres que git status deje de mostrar bin/ y obj/ (aunque sigan existiendo):
+
+rm -rf src/umg_basic_rover_api/bin
+rm -rf src/umg_basic_rover_api/obj
+rm -rf src/umg_basic_rover_application/bin
+rm -rf src/umg_basic_rover_application/obj
+rm -rf src/umg_basic_rover_domain/bin
+rm -rf src/umg_basic_rover_domain/obj
+rm -rf src/umg_basic_rover_infrastructure/bin
+rm -rf src/umg_basic_rover_infrastructure/obj
+
+
