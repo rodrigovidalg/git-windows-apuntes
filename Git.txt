@@ -148,17 +148,29 @@ Ejecuta este comando para desactivar solo la notificación (sin cambiar la conve
 git config --global core.safecrlf false
 
 
----------eliminar archivos no deseados en el git status--
-Si quieres limpiar git status visualmente
-Si quieres que git status deje de mostrar bin/ y obj/ (aunque sigan existiendo):
+---------------flujo para manteer una rama actualizada (por ejemplo si el main recibio cambios despues de crear una rama esto hacer que tu rama quede desactualizada y puede causar conflictos al conbinar el codigo de la rama al main)
+Mantener tu rama actualizada con main
+El flujo correcto es este — antes de hacer push o abrir PR:
+bash# 1. Trae los cambios nuevos de main sin mezclar todavía
+git fetch origin
 
-rm -rf src/umg_basic_rover_api/bin
-rm -rf src/umg_basic_rover_api/obj
-rm -rf src/umg_basic_rover_application/bin
-rm -rf src/umg_basic_rover_application/obj
-rm -rf src/umg_basic_rover_domain/bin
-rm -rf src/umg_basic_rover_domain/obj
-rm -rf src/umg_basic_rover_infrastructure/bin
-rm -rf src/umg_basic_rover_infrastructure/obj
+# 2. Aplica tus commits encima de lo nuevo de main
+git rebase origin/main
+Si hay conflictos, Git te avisa archivo por archivo y los resuelves uno a uno. Luego:
+bashgit rebase --continue
 
+¿Por qué rebase es mejor que merge aquí?
+Con git pull (merge) tu historial queda así:
+main --- A --- B --- M (merge commit)
+                    /
+tu rama --- X --- Y
+Con rebase queda así:
+main --- A --- B --- X --- Y
+Más limpio, más fácil de leer, sin commits de merge innecesarios. El profesor ve un historial ordenado.
 
+El flujo completo antes de cada PR
+bashgit fetch origin
+git rebase origin/main
+# resuelves conflictos si hay
+git push origin rama-a-fusionar
+# abres PR a develop
